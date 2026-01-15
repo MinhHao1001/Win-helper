@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Store - Essential Apps</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ===== ANIMATED BACKGROUND ===== */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .blob {
+            position: absolute;
+            filter: blur(50px);
+            opacity: 0.4;
+            animation: float 15s infinite;
+        }
+
+        .blob1 {
+            width: 400px;
+            height: 400px;
+            background: #6366f1;
+            top: -100px;
+            left: -100px;
+            animation-delay: 0s;
+        }
+
+        .blob2 {
+            width: 300px;
+            height: 300px;
+            background: #a855f7;
+            bottom: -50px;
+            right: -50px;
+            animation-delay: 2s;
+        }
+
+        .blob3 {
+            width: 350px;
+            height: 350px;
+            background: #ec4899;
+            top: 50%;
+            left: 50%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(30px, -30px) rotate(180deg); }
+        }
+
+        /* ===== CONTAINER ===== */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 60px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            text-align: center;
+            margin-bottom: 80px;
+            animation: slideDown 0.8s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header h1 {
+            font-size: 56px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #f472b6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 16px;
+            letter-spacing: -1px;
+        }
+
+        .header p {
+            font-size: 18px;
+            color: #cbd5e1;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ===== SEARCH BAR ===== */
+        .search-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 60px;
+        }
+
+        .search-bar {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 16px 20px 16px 50px;
+            border: 2px solid rgba(99, 102, 241, 0.2);
+            border-radius: 50px;
+            background: rgba(30, 27, 75, 0.6);
+            backdrop-filter: blur(10px);
+            font-size: 16px;
+            color: #fff;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-bar input:focus {
+            border-color: rgba(99, 102, 241, 0.8);
+            background: rgba(30, 27, 75, 0.8);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .search-bar input::placeholder {
+            color: #64748b;
+        }
+
+        .search-bar i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            font-size: 18px;
+        }
+
+        /* ===== CATEGORY FILTER ===== */
+        .filter-container {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 60px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: 2px solid rgba(99, 102, 241, 0.2);
+            background: rgba(30, 27, 75, 0.4);
+            color: #cbd5e1;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            border-color: #6366f1;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.3) 0%, rgba(168, 85, 247, 0.2) 100%);
+            color: #60a5fa;
+        }
+
+        /* ===== GRID ===== */
+        .apps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 28px;
+            margin-bottom: 60px;
+        }
+
+        /* ===== APP CARD ===== */
+        .app-card {
+            background: linear-gradient(135deg, rgba(30, 27, 75, 0.5) 0%, rgba(20, 20, 50, 0.3) 100%);
+            border: 1.5px solid rgba(99, 102, 241, 0.15);
+            border-radius: 20px;
+            padding: 32px 24px;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.320, 1);
+            position: relative;
+            overflow: hidden;
+            group: app-card;
+            cursor: pointer;
+        }
+
+        .app-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.3) 0%, transparent 70%);
+            transition: all 0.6s ease;
+        }
+
+        .app-card:hover::before {
+            top: -30%;
+            right: -30%;
+        }
+
+        .app-card:hover {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(168, 85, 247, 0.1) 100%);
+            border-color: rgba(99, 102, 241, 0.4);
+            transform: translateY(-12px);
+            box-shadow: 0 20px 60px rgba(99, 102, 241, 0.2);
+        }
+
+        /* ===== APP ICON ===== */
+        .app-icon-wrapper {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(168, 85, 247, 0.15) 100%);
+            border: 2px solid rgba(99, 102, 241, 0.2);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            font-size: 36px;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        .app-card:hover .app-icon-wrapper {
+            transform: scale(1.15) rotate(5deg);
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.4) 0%, rgba(168, 85, 247, 0.3) 100%);
+            border-color: rgba(99, 102, 241, 0.5);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+        }
+
+        /* ===== APP INFO ===== */
+        .app-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #f1f5f9;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .app-desc {
+            font-size: 13px;
+            color: #94a3b8;
+            line-height: 1.6;
+            margin-bottom: 16px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ===== RATING ===== */
+        .app-rating {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .stars {
+            color: #fbbf24;
+            font-size: 12px;
+        }
+
+        .rating-text {
+            font-size: 12px;
+            color: #cbd5e1;
+        }
+
+        /* ===== DOWNLOAD BTN ===== */
+        .download-btn {
+            width: 100%;
+            padding: 12px 16px;
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            z-index: 2;
+            overflow: hidden;
+        }
+
+        .download-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .download-btn:hover::before {
+            left: 100%;
+        }
+
+        .download-btn:hover {
+            background: linear-gradient(135deg, #4f46e5 0%, #9333ea 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+        }
+
+        .download-btn:active {
+            transform: translateY(0);
+        }
+
+        .download-btn i {
+            font-size: 16px;
+        }
+
+        /* ===== BADGE ===== */
+        .app-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: rgba(34, 197, 94, 0.15);
+            color: #22c55e;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 2;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .app-badge.popular {
+            background: rgba(245, 158, 11, 0.15);
+            color: #f59e0b;
+        }
+
+        .app-badge.trending {
+            background: rgba(236, 72, 153, 0.15);
+            color: #ec4899;
+        }
+
+        /* ===== BACK BUTTON ===== */
+        .btn-back {
+            position: fixed;
+            top: 30px;
+            left: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 22px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 500;
+        }
+
+        .btn-back:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 12px 36px rgba(99, 102, 241, 0.5);
+        }
+
+        /* ===== SCROLL TOP BUTTON ===== */
+        .scroll-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 22px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 499;
+        }
+
+        .scroll-top.show {
+            display: flex;
+        }
+
+        .scroll-top:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 36px rgba(99, 102, 241, 0.5);
+        }
+
+        /* ===== TOAST NOTIFICATION ===== */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.9) 0%, rgba(22, 163, 74, 0.9) 100%);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            display: none;
+            align-items: center;
+            gap: 12px;
+            animation: slideUp 0.4s ease;
+            z-index: 1001;
+        }
+
+        .toast.show {
+            display: flex;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 36px;
+            }
+
+            .apps-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 20px;
+            }
+
+            .app-card {
+                padding: 24px 16px;
+            }
+
+            .btn-back {
+                width: 44px;
+                height: 44px;
+                font-size: 20px;
+                top: 20px;
+                left: 20px;
+            }
+
+            .scroll-top {
+                width: 44px;
+                height: 44px;
+                font-size: 20px;
+                bottom: 20px;
+                right: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 40px 16px;
+            }
+
+            .header h1 {
+                font-size: 28px;
+            }
+
+            .header p {
+                font-size: 16px;
+            }
+
+            .apps-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-container {
+                gap: 8px;
+            }
+
+            .filter-btn {
+                padding: 8px 16px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="blob blob1"></div>
+        <div class="blob blob2"></div>
+        <div class="blob blob3"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-download"></i> App Store</h1>
+            <p>Khám phá các ứng dụng yêu thích - Tải về ngay!</p>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="search-wrapper">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Tìm kiếm ứng dụng...">
+            </div>
+        </div>
+
+        <!-- Filter -->
+        <div class="filter-container">
+            <button class="filter-btn active" onclick="filterApps('all')">Tất cả</button>
+            <button class="filter-btn" onclick="filterApps('development')"><i class="fas fa-code"></i> Lập trình</button>
+            <button class="filter-btn" onclick="filterApps('browser')"><i class="fas fa-globe"></i> Trình duyệt</button>
+            <button class="filter-btn" onclick="filterApps('office-setup')"><i class="fas fa-briefcase"></i> Văn phòng</button>
+            <button class="filter-btn" onclick="filterApps('utilities')"><i class="fas fa-wrench"></i> Tiện ích</button>
+            <button class="filter-btn" onclick="filterApps('protools')"><i class="fas fa-tools"></i> Pro Tools</button>
+            <button class="filter-btn" onclick="filterApps('mstools')"><i class="fab fa-microsoft"></i> Microsoft Tools</button>
+        </div>
+
+        <!-- Apps Grid -->
+        <div class="apps-grid" id="appsGrid"></div>
+    </div>
+
+    <!-- Back Button -->
+    <a href="index.html" class="btn-back" title="Quay lại trang chủ">
+        <i class="fas fa-th"></i>
+    </a>
+
+    <!-- Scroll Top Button -->
+    <button class="scroll-top" id="scrollTop" onclick="scrollToTop()">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastText">Đang tải xuống...</span>
+    </div>
+
+    <script>
+        // ===== APPS DATA =====
+        const appsData = [
+            // ===== BROWSER =====
+            {
+                id: 'chrome',
+                name: 'Google Chrome',
+                desc: 'Trình duyệt web nhanh, an toàn và đáng tin cậy',
+                icon: 'fab fa-chrome',
+                rating: 4.8,
+                reviews: 125000,
+                badge: 'Trình duyệt',
+                badgeType: '',
+                category: 'browser',
+                color: '#ea4335'
+            },
+            {
+                id: 'firefox',
+                name: 'Mozilla Firefox',
+                desc: 'Trình duyệt mã nguồn mở, bảo mật cao',
+                icon: 'fab fa-firefox',
+                rating: 4.7,
+                reviews: 110000,
+                badge: 'Trình duyệt',
+                badgeType: '',
+                category: 'browser',
+                color: '#ff7139'
+            },
+            {
+                id: 'edge',
+                name: 'Microsoft Edge',
+                desc: 'Trình duyệt nhanh với Chromium',
+                icon: 'fab fa-edge',
+                rating: 4.6,
+                reviews: 95000,
+                badge: 'Trình duyệt',
+                badgeType: '',
+                category: 'browser',
+                color: '#0078d4'
+            },
+            {
+                id: 'opera',
+                name: 'Opera Browser',
+                desc: 'Trình duyệt với VPN tích hợp',
+                icon: 'fab fa-opera',
+                rating: 4.5,
+                reviews: 70000,
+                badge: 'Trình duyệt',
+                badgeType: '',
+                category: 'browser',
+                color: '#ff1b2d'
+            },
+
+            // ===== DEVELOPMENT =====
+            {
+                id: 'vscode',
+                name: 'Visual Studio Code',
+                desc: 'Trình soạn mã với extension phong phú',
+                icon: 'fas fa-code',
+                rating: 4.9,
+                reviews: 98000,
+                badge: 'Lập trình',
+                badgeType: '',
+                category: 'development',
+                color: '#3b82f6'
+            },
+            {
+                id: 'figma',
+                name: 'Figma',
+                desc: 'Thiết kế UI/UX cùng team real-time',
+                icon: 'fas fa-pencil-ruler',
+                rating: 4.8,
+                reviews: 85000,
+                badge: 'Lập trình',
+                badgeType: '',
+                category: 'development',
+                color: '#f24e1e'
+            },
+            {
+                id: 'git',
+                name: 'Git',
+                desc: 'Version control system cho lập trình viên',
+                icon: 'fab fa-git-alt',
+                rating: 4.9,
+                reviews: 150000,
+                badge: 'Lập trình',
+                badgeType: '',
+                category: 'development',
+                color: '#f1502f'
+            },
+            {
+                id: 'nodejs',
+                name: 'Node.js',
+                desc: 'Runtime JavaScript cho backend development',
+                icon: 'fab fa-node',
+                rating: 4.8,
+                reviews: 95000,
+                badge: 'Lập trình',
+                badgeType: '',
+                category: 'development',
+                color: '#68a063'
+            },
+
+            // ===== DEV TOOLS =====
+            {
+                id: 'docker',
+                name: 'Docker Desktop',
+                desc: 'Container platform cho development',
+                icon: 'fab fa-docker',
+                rating: 4.7,
+                reviews: 60000,
+                badge: 'Lập trình',
+                badgeType: '',
+                category: 'development',
+                color: '#2496ed'
+            },
+            {
+                id: 'postman',
+                name: 'Postman',
+                desc: 'Test API dễ dàng và hiệu quả',
+                icon: 'fas fa-paper-plane',
+                rating: 4.8,
+                reviews: 75000,
+                badge: 'Lập trình',
+                badgeType: '',
+                category: 'development',
+                color: '#ff6c37'
+            },
+            {
+                id: 'insomnia',
+                name: 'Insomnia',
+                desc: 'REST API Client với giao diện đẹp',
+                icon: 'fas fa-plug',
+                rating: 4.7,
+                reviews: 45000,
+                badge: 'Lập trình',
+                badgeType: '',
+                category: 'development',
+                color: '#4000bf'
+            },
+            {
+                id: 'github-desktop',
+                name: 'GitHub Desktop',
+                desc: 'Client Git thân thiện cho GitHub',
+                icon: 'fab fa-github',
+                rating: 4.6,
+                reviews: 55000,
+                badge: 'Lập trình',
+                badgeType: '',
+                category: 'development',
+                color: '#24292e'
+            },
+            {
+                id: 'sourcetree',
+                name: 'Sourcetree',
+                desc: 'Git GUI client từ Atlassian',
+                icon: 'fas fa-code-branch',
+                rating: 4.7,
+                reviews: 50000,
+                badge: 'Lập trình',
+                badgeType: '',
+                category: 'development',
+                color: '#0052cc'
+            },
+
+            // ===== SETUP OFFICE =====
+            {
+                id: 'setup-office',
+                name: 'Setup Office',
+                desc: 'Cài đặt toàn bộ bộ Microsoft Office 365 Professional',
+                icon: 'fas fa-box',
+                rating: 4.9,
+                reviews: 850000,
+                badge: 'Setup Office',
+                badgeType: '',
+                category: 'office-setup',
+                color: '#c5504d'
+            },
+            {
+                id: 'office-plus',
+                name: 'Office Tools Plus',
+                desc: 'Công cụ nâng cao và tiện ích bổ sung cho Office',
+                icon: 'fas fa-hammer',
+                rating: 4.8,
+                reviews: 125000,
+                badge: 'Setup Office',
+                badgeType: '',
+                category: 'office-setup',
+                color: '#0078d4'
+            },
+
+            // ===== PRO TOOLS (ADVANCED TOOLS) =====
+            {
+                id: 'advscanner',
+                name: 'Advanced Scan WiFi',
+                desc: 'Quét WiFi nâng cao và phân tích mạng',
+                icon: 'fas fa-wifi',
+                rating: 4.7,
+                reviews: 58000,
+                badge: 'Pro Tools',
+                badgeType: '',
+                category: 'protools',
+                color: '#0088cc'
+            },
+            {
+                id: 'ipchecker',
+                name: 'IP Address Tool',
+                desc: 'Kiểm tra IP, Ping, DNS và thông tin mạng',
+                icon: 'fas fa-network-wired',
+                rating: 4.8,
+                reviews: 72000,
+                badge: 'Pro Tools',
+                badgeType: '',
+                category: 'protools',
+                color: '#0088ff'
+            },
+            {
+                id: 'expressvpn',
+                name: 'ExpressVPN',
+                desc: 'VPN nhanh và bảo mật cao',
+                icon: 'fas fa-shield-alt',
+                rating: 4.7,
+                reviews: 125000,
+                badge: 'Pro Tools',
+                badgeType: '',
+                category: 'protools',
+                color: '#20b2aa'
+            },
+            {
+                id: 'nordvpn',
+                name: 'NordVPN',
+                desc: 'VPN mạnh mẽ với mã hóa quân sự',
+                icon: 'fas fa-lock',
+                rating: 4.8,
+                reviews: 145000,
+                badge: 'Pro Tools',
+                badgeType: '',
+                category: 'protools',
+                color: '#c9a85a'
+            },
+            {
+                id: 'surfshark',
+                name: 'Surfshark VPN',
+                desc: 'VPN giá rẻ với máy chủ toàn cầu',
+                icon: 'fas fa-globe',
+                rating: 4.6,
+                reviews: 98000,
+                badge: 'Pro Tools',
+                badgeType: '',
+                category: 'protools',
+                color: '#1db954'
+            },
+
+            // ===== UTILITIES =====
+            {
+                id: 'winarar',
+                name: 'WinRAR',
+                desc: 'Nén và giải nén file với compression cao',
+                icon: 'fas fa-file-archive',
+                rating: 4.6,
+                reviews: 120000,
+                badge: 'Tiện ích',
+                badgeType: '',
+                category: 'utilities',
+                color: '#e40019'
+            },
+            {
+                id: '7zip',
+                name: '7-Zip',
+                desc: 'Nén file miễn phí với tỷ lệ cao',
+                icon: 'fas fa-file-zipper',
+                rating: 4.7,
+                reviews: 95000,
+                badge: 'Tiện ích',
+                badgeType: '',
+                category: 'utilities',
+                color: '#39a4d9'
+            },
+            {
+                id: 'keepass',
+                name: 'KeePass',
+                desc: 'Quản lý mật khẩu an toàn',
+                icon: 'fas fa-key',
+                rating: 4.7,
+                reviews: 40000,
+                badge: 'Tiện ích',
+                badgeType: '',
+                category: 'utilities',
+                color: '#6db33f'
+            },
+            {
+                id: 'vlc',
+                name: 'VLC Media Player',
+                desc: 'Phát nhạc và video với mọi định dạng',
+                icon: 'fas fa-compact-disc',
+                rating: 4.7,
+                reviews: 180000,
+                badge: 'Tiện ích',
+                badgeType: '',
+                category: 'utilities',
+                color: '#ff8800'
+            },
+            {
+                id: 'ccleaner',
+                name: 'CCleaner',
+                desc: 'Dọn dẹp và tối ưu hóa PC',
+                icon: 'fas fa-broom',
+                rating: 4.5,
+                reviews: 280000,
+                badge: 'Tiện ích',
+                badgeType: '',
+                category: 'utilities',
+                color: '#10c000'
+            },
+            {
+                id: 'sharex',
+                name: 'ShareX',
+                desc: 'Screenshot và screen capture chuyên nghiệp',
+                icon: 'fas fa-screenshot',
+                rating: 4.8,
+                reviews: 65000,
+                badge: 'Tiện ích',
+                badgeType: '',
+                category: 'utilities',
+                color: '#0078d4'
+            },
+            {
+                id: 'notion',
+                name: 'Notion',
+                desc: 'Workspace all-in-one cho ghi chú và dự án',
+                icon: 'fas fa-sticky-note',
+                rating: 4.8,
+                reviews: 120000,
+                badge: 'Tiện ích',
+                badgeType: '',
+                category: 'utilities',
+                color: '#000000'
+            },
+            {
+                id: 'discord',
+                name: 'Discord',
+                desc: 'Chat, nhắn tin và voice call với bạn bè',
+                icon: 'fab fa-discord',
+                rating: 4.7,
+                reviews: 200000,
+                badge: 'Tiện ích',
+                badgeType: '',
+                category: 'utilities',
+                color: '#5865f2'
+            },
+            {
+                id: 'telegram',
+                name: 'Telegram',
+                desc: 'Nhắn tin an toàn và nhanh chóng',
+                icon: 'fab fa-telegram',
+                rating: 4.7,
+                reviews: 250000,
+                badge: 'Tiện ích',
+                badgeType: '',
+                category: 'utilities',
+                color: '#0088cc'
+            },
+            {
+                id: 'obs',
+                name: 'OBS Studio',
+                desc: 'Streaming và recording chuyên nghiệp',
+                icon: 'fas fa-video',
+                rating: 4.7,
+                reviews: 70000,
+                badge: 'Tiện ích',
+                badgeType: '',
+                category: 'utilities',
+                color: '#302f2f'
+            },
+            {
+                id: 'blender',
+                name: 'Blender',
+                desc: '3D modeling, animation và rendering',
+                icon: 'fas fa-cube',
+                rating: 4.7,
+                reviews: 55000,
+                badge: 'Tiện ích',
+                badgeType: '',
+                category: 'utilities',
+                color: '#ea7600'
+            },
+            {
+                id: 'photoshop',
+                name: 'Adobe Photoshop',
+                desc: 'Chỉnh sửa ảnh chuyên nghiệp',
+                icon: 'fas fa-image',
+                rating: 4.8,
+                reviews: 200000,
+                badge: 'Tiện ích',
+                badgeType: '',
+                category: 'utilities',
+                color: '#31a8ff'
+            },
+
+            // ===== MICROSOFT TOOLS (ADVANCED) =====
+            {
+                id: 'dotnet',
+                name: '.NET Framework',
+                desc: 'Nền tảng phát triển ứng dụng từ Microsoft',
+                icon: 'fab fa-microsoft',
+                rating: 4.8,
+                reviews: 150000,
+                badge: 'Microsoft Tools',
+                badgeType: '',
+                category: 'mstools',
+                color: '#512bd4'
+            },
+            {
+                id: 'cpp',
+                name: 'Visual C++',
+                desc: 'Compiler C++ chuyên nghiệp cho Windows',
+                icon: 'fas fa-code',
+                rating: 4.7,
+                reviews: 120000,
+                badge: 'Microsoft Tools',
+                badgeType: '',
+                category: 'mstools',
+                color: '#00a4ef'
+            },
+            {
+                id: 'directx',
+                name: 'DirectX',
+                desc: 'API graphic và multimedia cho game development',
+                icon: 'fas fa-gamepad',
+                rating: 4.9,
+                reviews: 95000,
+                badge: 'Microsoft Tools',
+                badgeType: '',
+                category: 'mstools',
+                color: '#107c10'
+            }
+        ];
+
+        let currentFilter = 'all';
+        let filteredApps = appsData;
+
+        // ===== RENDER APPS =====
+        function renderApps() {
+            const grid = document.getElementById('appsGrid');
+            grid.innerHTML = filteredApps.map(app => `
+                <div class="app-card" data-category="${app.category}">
+                    ${app.badge ? `<span class="app-badge ${app.badgeType}">${app.badge}</span>` : ''}
+                    <div class="app-icon-wrapper" style="color: ${app.color};">
+                        <i class="${app.icon}"></i>
+                    </div>
+                    <h3 class="app-name">${app.name}</h3>
+                    <p class="app-desc">${app.desc}</p>
+                    <div class="app-rating">
+                        <span class="stars">${'★'.repeat(Math.floor(app.rating))}${'☆'.repeat(5 - Math.floor(app.rating))}</span>
+                        <span class="rating-text">${app.rating} (${(app.reviews / 1000).toFixed(0)}k)</span>
+                    </div>
+                    <button class="download-btn" onclick="downloadApp('${app.id}', '${app.name}')">
+                        <i class="fas fa-download"></i> Tải về
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // ===== FILTER APPS =====
+        function filterApps(category) {
+            currentFilter = category;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (category === 'all') {
+                filteredApps = appsData;
+            } else {
+                filteredApps = appsData.filter(app => app.category === category);
+            }
+
+            renderApps();
+        }
+
+        // ===== SEARCH APPS =====
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            if (searchTerm === '') {
+                filterApps('all');
+            } else {
+                filteredApps = appsData.filter(app =>
+                    app.name.toLowerCase().includes(searchTerm) ||
+                    app.desc.toLowerCase().includes(searchTerm)
+                );
+                renderApps();
+            }
+        });
+
+        // ===== DOWNLOAD APP =====
+        function downloadApp(appId, appName) {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toastText');
+            toastText.textContent = `✓ ${appName} đang được tải về!`;
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toastText.textContent = `✓ Tải ${appName} thành công!`;
+            }, 1500);
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3500);
+        }
+
+        // ===== SCROLL TO TOP =====
+        window.addEventListener('scroll', () => {
+            const scrollBtn = document.getElementById('scrollTop');
+            if (window.scrollY > 300) {
+                scrollBtn.classList.add('show');
+            } else {
+                scrollBtn.classList.remove('show');
+            }
+        });
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Initialize
+        renderApps();
+    </script>
+</body>
+</html>

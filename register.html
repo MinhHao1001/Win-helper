@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Ký Tài Khoản</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        /* === BIẾN CSS DÙNG CHUNG (CYBER BLUE THEME) === */
+        :root {
+            --primary-blue: #00bfff; /* Màu xanh neon/xanh dương chính */
+            --dark-blue: #0088ff; /* Màu xanh đậm hơn cho gradient */
+            --text-color: #fff;
+            --error-color: #ff4d4d;
+        }
+
+        /* ===================================== */
+        /* === CSS CHUNG & HIỆU ỨNG NỀN ĐỘNG === */
+        /* ===================================== */
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364); 
+            overflow: hidden; 
+        }
+
+        .background-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden; 
+            z-index: -1; 
+        }
+
+        .background-image {
+            position: absolute;
+            top: -10%; 
+            left: -10%;
+            width: 120%; 
+            height: 120%;
+            background: url('https://images.unsplash.com/photo-1549880338-65ddcdfd017b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1974&q=80') no-repeat center center;
+            background-size: cover;
+            transition: transform 0.1s ease-out; 
+            filter: brightness(0.7);
+        }
+        
+        /* ===================================== */
+        /* === FORM REGISTER (GLASSMORPHISM) === */
+        /* ===================================== */
+        .register-container {
+            background: rgba(255, 255, 255, 0.15); 
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 40px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px); 
+            -webkit-backdrop-filter: blur(10px); 
+            text-align: center;
+            color: var(--text-color);
+            max-width: 450px; 
+            width: 90%;
+            animation: fadeIn 1s ease-out forwards; 
+        }
+
+        .register-container h2 {
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            color: var(--text-color);
+            text-shadow: 0 0 10px var(--primary-blue); 
+            font-weight: 600;
+        }
+
+        .input-group {
+            margin-bottom: 20px; 
+            position: relative;
+        }
+
+        .input-group input {
+            width: calc(100% - 40px); 
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.1); 
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            color: var(--text-color);
+            font-size: 1em;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .input-group input:focus {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: var(--primary-blue); 
+            box-shadow: 0 0 15px var(--primary-blue);
+        }
+
+        .register-button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, var(--primary-blue), var(--dark-blue));
+            border: none;
+            border-radius: 15px;
+            color: #0a192f; 
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0, 191, 255, 0.4);
+            margin-top: 10px; 
+        }
+
+        .register-button:hover {
+            background: linear-gradient(45deg, var(--dark-blue), #007bbd);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 191, 255, 0.6);
+        }
+
+        .login-link {
+            margin-top: 30px;
+            font-size: 0.9em;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .login-link a {
+            color: var(--primary-blue);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .login-link a:hover {
+            color: var(--dark-blue);
+            text-decoration: underline;
+        }
+
+        /* === THÔNG BÁO VÀ HIỆU ỨNG === */
+        #message {
+            color: var(--error-color); 
+            background: rgba(255, 0, 0, 0.15);
+            border: 1px solid var(--error-color);
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            opacity: 0; 
+            transition: opacity 0.3s ease;
+        }
+
+        #message.visible {
+            opacity: 1; 
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+
+        .register-container.shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="background-container">
+        <div class="background-image" id="backgroundImage"></div>
+    </div>
+
+    <div class="register-container" id="registerContainer">
+        <h2>Đăng Ký Tài Khoản Mới</h2>
+        <div id="message"></div> 
+        
+        <form id="registerForm">
+            <div class="input-group">
+                <input type="text" id="fullname" placeholder="Họ và Tên" required>
+            </div>
+            <div class="input-group">
+                <input type="email" id="email" placeholder="Email" required>
+            </div>
+            <div class="input-group">
+                <input type="text" id="username" placeholder="Tên đăng nhập (Username)" required>
+            </div>
+            <div class="input-group">
+                <input type="password" id="password" placeholder="Mật khẩu" required>
+            </div>
+            <div class="input-group">
+                <input type="password" id="confirmPassword" placeholder="Xác nhận Mật khẩu" required>
+            </div>
+            
+            <button type="submit" class="register-button">Đăng Ký</button>
+            
+            <div class="login-link">
+                Đã có tài khoản? <a href="login.html">Đăng nhập ngay</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // ===========================================
+        // === JAVASCRIPT CHO HIỆU ỨNG NỀN DI CHUYỂN ===
+        // ===========================================
+        const backgroundImage = document.getElementById('backgroundImage');
+        const sensitivity = 0.03; 
+
+        document.addEventListener('mousemove', (e) => {
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            
+            const mouseX = e.clientX;
+            const mouseY = e.clientY;
+
+            const offsetX = (mouseX - centerX) * sensitivity;
+            const offsetY = (mouseY - centerY) * sensitivity;
+
+            backgroundImage.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+        });
+
+        // ========================================================
+        // === JAVASCRIPT XỬ LÝ ĐĂNG KÝ (LƯU VÀO LOCAL STORAGE) ===
+        // ========================================================
+        const form = document.getElementById('registerForm');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const confirmPasswordInput = document.getElementById('confirmPassword');
+        const messageElement = document.getElementById('message');
+        const registerContainer = document.getElementById('registerContainer');
+
+        function displayMessage(text, isError) {
+            messageElement.textContent = text;
+            messageElement.classList.add('visible');
+            if (isError) {
+                messageElement.style.color = 'var(--error-color)';
+                messageElement.style.borderColor = 'var(--error-color)';
+                messageElement.style.background = 'rgba(255, 0, 0, 0.15)';
+                
+                // Hiệu ứng rung lắc khi lỗi
+                registerContainer.classList.add('shake');
+                registerContainer.addEventListener('animationend', () => {
+                    registerContainer.classList.remove('shake');
+                }, { once: true });
+            } else {
+                // Thông báo thành công (màu xanh)
+                messageElement.style.color = 'var(--primary-blue)';
+                messageElement.style.borderColor = 'var(--primary-blue)';
+                messageElement.style.background = 'rgba(0, 191, 255, 0.15)';
+            }
+        }
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); 
+            messageElement.classList.remove('visible'); 
+
+            const user = usernameInput.value.trim();
+            const pass = passwordInput.value;
+            const confirmPass = confirmPasswordInput.value;
+            
+            // 1. Lấy danh sách tài khoản hiện có hoặc tạo mảng rỗng
+            let users = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+
+            // 2. Kiểm tra tên đăng nhập đã tồn tại chưa
+            const userExists = users.some(u => u.username === user);
+            if (userExists) {
+                displayMessage("Tên đăng nhập đã được sử dụng!", true);
+                usernameInput.focus();
+                return;
+            }
+
+            // 3. Kiểm tra mật khẩu
+            if (pass.length < 6) {
+                displayMessage("Mật khẩu phải có ít nhất 6 ký tự!", true);
+                passwordInput.value = '';
+                confirmPasswordInput.value = '';
+                passwordInput.focus();
+                return;
+            }
+
+            if (pass !== confirmPass) {
+                displayMessage("Xác nhận mật khẩu không khớp!", true);
+                confirmPasswordInput.value = '';
+                confirmPasswordInput.focus();
+                return;
+            }
+
+            // 4. THÊM TÀI KHOẢN MỚI VÀO DANH SÁCH
+            const newUser = {
+                username: user,
+                password: pass // Lưu ý: Trong ứng dụng thực tế, mật khẩu phải được mã hóa (hashed)
+            };
+            users.push(newUser);
+            
+            // 5. LƯU DANH SÁCH ĐÃ CẬP NHẬT VÀO LOCAL STORAGE
+            localStorage.setItem('registeredUsers', JSON.stringify(users));
+
+            displayMessage("Đăng ký thành công! Đang chuyển hướng đến trang Đăng nhập...", false);
+            
+            // Tự động chuyển hướng về trang Login sau 1.5 giây
+            setTimeout(() => {
+                document.body.style.opacity = 0; 
+                document.body.style.transition = 'opacity 0.5s ease-out';
+                setTimeout(() => {
+                    window.location.href = 'login.html'; 
+                }, 500); 
+            }, 1500); 
+        });
+    </script>
+</body>
+</html>

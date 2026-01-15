@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Repair</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scrollbar-width: none; -ms-overflow-style: none; }
+        html::-webkit-scrollbar { display: none; }
+        body { background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%); min-height: 100vh; overflow: hidden; }
+        .sidebar { position: fixed; left: 0; top: 0; width: 80px; height: 100vh; background: rgba(15, 20, 45, 0.95); border-right: 2px solid rgba(249, 115, 22, 0.2); display: flex; flex-direction: column; align-items: center; padding: 20px 0; z-index: 1000; backdrop-filter: blur(10px); }
+        .sidebar::-webkit-scrollbar { display: none; }
+        .sidebar-logo { width: 50px; height: 50px; background: linear-gradient(135deg, #f97316, #ea580c); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: white; font-weight: bold; margin-bottom: 30px; cursor: pointer; transition: transform 0.3s; }
+        .sidebar-logo:hover { transform: scale(1.1); }
+        .sidebar-nav { display: flex; flex-direction: column; gap: 20px; flex: 1; }
+        .content { margin-left: 80px; padding: 40px; height: 100vh; overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none; }
+        .content::-webkit-scrollbar { display: none; }
+        .card-glass { background: rgba(30, 41, 59, 0.5); backdrop-filter: blur(10px); border: 1px solid rgba(249, 115, 22, 0.2); border-radius: 16px; padding: 24px; transition: all 0.3s; }
+        .card-glass:hover { background: rgba(30, 41, 59, 0.7); border-color: rgba(249, 115, 22, 0.4); transform: translateY(-2px); }
+        .tab-buttons { display: flex; gap: 12px; margin-bottom: 32px; flex-wrap: wrap; }
+        .tab-btn { padding: 10px 24px; background: rgba(249, 115, 22, 0.1); color: #cbd5e1; border: 1px solid rgba(249, 115, 22, 0.3); border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s; }
+        .tab-btn:hover { background: rgba(249, 115, 22, 0.2); color: #f97316; }
+        .tab-btn.active { background: rgba(249, 115, 22, 0.3); color: #f97316; border-color: #f97316; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .section-title { font-size: 24px; font-weight: bold; color: #f1f5f9; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
+        .section-title i { color: #f97316; font-size: 28px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+        .repair-card { display: flex; flex-direction: column; gap: 12px; }
+        .repair-title { font-size: 16px; font-weight: 600; color: #f1f5f9; display: flex; align-items: center; gap: 8px; }
+        .repair-desc { font-size: 13px; color: #cbd5e1; line-height: 1.6; }
+        .badge-danger { background: rgba(239, 68, 68, 0.2); color: #ef4444; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; display: inline-block; width: fit-content; }
+        .badge-warning { background: rgba(245, 158, 11, 0.2); color: #f59e0b; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; display: inline-block; width: fit-content; }
+        .badge-info { background: rgba(59, 130, 246, 0.2); color: #3b82f6; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; display: inline-block; width: fit-content; }
+        .code-block { background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(249, 115, 22, 0.2); border-radius: 8px; padding: 12px; font-family: 'Courier New', monospace; font-size: 12px; color: #f97316; overflow-x: auto; margin: 8px 0; }
+        .btn-repair { width: 100%; padding: 10px; background: rgba(249, 115, 22, 0.2); color: #f97316; border: 1px solid #f97316; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 12px; transition: all 0.3s; }
+        .btn-repair:hover { background: rgba(249, 115, 22, 0.3); transform: translateY(-2px); }
+        .warning-box { background: rgba(239, 68, 68, 0.1); border-left: 3px solid #ef4444; padding: 12px; border-radius: 8px; font-size: 12px; color: #cbd5e1; margin-bottom: 16px; }
+        .repair-list { overflow-y: auto; height: calc(100vh - 180px); }
+        .repair-section { margin-bottom: 20px; }
+        .repair-section-title { font-size: 13px; font-weight: 700; color: #f97316; padding: 8px 12px; background: rgba(249, 115, 22, 0.1); border-radius: 6px; margin-bottom: 8px; }
+        .repair-item { padding: 10px 12px; margin-bottom: 6px; border-radius: 6px; cursor: pointer; transition: all 0.2s; color: #cbd5e1; font-size: 12px; }
+        .repair-item:hover { background: rgba(249, 115, 22, 0.1); color: #f97316; }
+        .repair-item.active { background: rgba(249, 115, 22, 0.2); color: #f97316; border-left: 3px solid #f97316; }
+        @media (max-width: 768px) { .sidebar { width: 70px; } .content { margin-left: 70px; padding: 20px; } .nav-item span { display: none; } .logo span { display: none; } }
+    </style>
+</head>
+<body class="text-gray-100">
+    <div style="display: flex; min-height: 100vh;">
+        <!-- Sidebar -->
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            <div class="sidebar-logo" title="Back to Home" onclick="window.location.href='index.html'">
+                🔧
+            </div>
+            <div class="sidebar-nav">
+            </div>
+        </div>
+        <!-- Main Content -->
+        <div class="content" style="flex: 1; width: 100%;">
+            <h1 style="font-size: 32px; font-weight: bold; color: #f1f5f9; margin-bottom: 8px;">System Repair</h1>
+            <p style="color: #94a3b8; margin-bottom: 40px;">Công cụ kiểm tra và sửa chữa hệ thống Windows</p>
+
+            <!-- Tab 1: Quick Repairs -->
+            <div id="quick" class="tab-content active">
+                <div style="background: rgba(249, 115, 22, 0.1); border-left: 4px solid #f97316; border-radius: 12px; padding: 16px; margin-bottom: 24px;">
+                    <p style="font-size: 14px; color: #cbd5e1; line-height: 1.8;">
+                        <strong style="color: #f97316;">ℹ️ Ghi chú:</strong> Các dòng lệnh cơ bản có thể sửa chữa được bằng Windows. <strong>Lưu ý tất cả nên chạy CMD Admin nhé.</strong>
+                    </p>
+                </div>
+
+                <!-- Mục 1: Kiểm Tra & Sửa Lỗi Thường Gặp -->
+                <h2 style="font-size: 20px; font-weight: bold; color: #f1f5f9; margin-bottom: 24px; display: flex; align-items: center; gap: 12px;">
+                    <i class="fa-solid fa-tools" style="color: #f97316;"></i>1. Kiểm Tra & Sửa Lỗi Thường Gặp
+                </h2>
+
+                <div class="grid-3" style="margin-bottom: 48px;">
+                    <div class="card-glass repair-card">
+                        <div class="repair-title"><span style="background: rgba(249, 115, 22, 0.3); color: #f97316; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 8px;">1</span> <i class="fa-solid fa-circle-check"></i>Kiểm Tra Ổ Cứng</div>
+                        <div class="repair-desc">Quét ổ cứng để tìm và sửa lỗi liên quan đến ổ cứng</div>
+                        <span class="badge-info">Basic</span>
+                        <div class="code-block">chkdsk /f</div>
+                        <button class="btn-repair" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    <div class="card-glass repair-card">
+                        <div class="repair-title"><span style="background: rgba(249, 115, 22, 0.3); color: #f97316; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 8px;">2</span> <i class="fa-solid fa-circle-check"></i>Sửa File Hệ Thống</div>
+                        <div class="repair-desc">Kiểm tra và khôi phục file hệ thống bị hỏng</div>
+                        <span class="badge-danger">Advanced</span>
+                        <div class="code-block">sfc /scannow</div>
+                        <button class="btn-repair" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    <div class="card-glass repair-card">
+                        <div class="repair-title"><span style="background: rgba(249, 115, 22, 0.3); color: #f97316; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 8px;">3</span> <i class="fa-solid fa-circle-check"></i>Sửa Windows Image</div>
+                        <div class="repair-desc">DISM – sửa lỗi hệ thống rất nặng (khi SFC không sửa được)</div>
+                        <span class="badge-danger">Advanced</span>
+                        <div class="code-block">DISM /Online /Cleanup-Image /RestoreHealth</div>
+                        <button class="btn-repair" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    <div class="card-glass repair-card">
+                        <div class="repair-title"><span style="background: rgba(249, 115, 22, 0.3); color: #f97316; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 8px;">4</span> <i class="fa-solid fa-circle-check"></i>Xóa File Tạm</div>
+                        <div class="repair-desc">Xóa file tạm để giải phóng dung lượng</div>
+                        <span class="badge-info">Basic</span>
+                        <div class="code-block">cleanmgr</div>
+                        <button class="btn-repair" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    <div class="card-glass repair-card">
+                        <div class="repair-title"><span style="background: rgba(249, 115, 22, 0.3); color: #f97316; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 8px;">5</span> <i class="fa-solid fa-circle-check"></i>Sửa Windows Update</div>
+                        <div class="repair-desc">Sửa lỗi 0x800f lỗi update, update đứng</div>
+                        <span class="badge-danger">Advanced</span>
+                        <div class="code-block">net stop wuauserv<br>del /q /s %windir%\SoftwareDistribution\<br>net start wuauserv</div>
+                        <button class="btn-repair" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    <div class="card-glass repair-card">
+                        <div class="repair-title"><span style="background: rgba(249, 115, 22, 0.3); color: #f97316; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 8px;">6</span> <i class="fa-solid fa-circle-check"></i>Sửa Kết Nối Mạng</div>
+                        <div class="repair-desc">Reset IP hoàn toàn – mạnh hơn flushdns</div>
+                        <span class="badge-info">Basic</span>
+                        <div class="code-block">netsh int ip reset</div>
+                        <button class="btn-repair" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    <div class="card-glass repair-card">
+                        <div class="repair-title"><span style="background: rgba(249, 115, 22, 0.3); color: #f97316; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 8px;">7</span> <i class="fa-solid fa-circle-check"></i>Sửa Microsoft Store</div>
+                        <div class="repair-desc">Khắc phục Microsoft Store</div>
+                        <span class="badge-info">Basic</span>
+                        <div class="code-block">wsreset -i</div>
+                        <button class="btn-repair" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    <div class="card-glass repair-card">
+                        <div class="repair-title"><span style="background: rgba(249, 115, 22, 0.3); color: #f97316; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 8px;">8</span> <i class="fa-solid fa-circle-check"></i>Tắt Indexing (Giảm Load Ổ)</div>
+                        <div class="repair-desc">Disable SysMain – Fix 100% Disk (hạn chế lag nhưng tắt tối ưu RAM)</div>
+                        <span class="badge-info">Basic</span>
+                        <div class="code-block">sc stop SysMain<br>sc config SysMain start= disabled</div>
+                        <button class="btn-repair" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    <div class="card-glass repair-card">
+                        <div class="repair-title"><span style="background: rgba(249, 115, 22, 0.3); color: #f97316; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 8px;">9</span> <i class="fa-solid fa-circle-check"></i>Sửa Âm Thanh</div>
+                        <div class="repair-desc">Khắc phục dịch vụ âm thanh</div>
+                        <span class="badge-info">Basic</span>
+                        <div class="code-block">net stop audiosrv<br>net start audiosrv</div>
+                        <button class="btn-repair" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    <div class="card-glass repair-card">
+                        <div class="repair-title"><span style="background: rgba(249, 115, 22, 0.3); color: #f97316; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 8px;">10</span> <i class="fa-solid fa-circle-check"></i>Sửa Bluetooth</div>
+                        <div class="repair-desc">Khắc phục Bluetooth</div>
+                        <span class="badge-info">Basic</span>
+                        <div class="code-block">net stop bthserv<br>net start bthserv</div>
+                        <button class="btn-repair" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    <div class="card-glass repair-card">
+                        <div class="repair-title"><span style="background: rgba(249, 115, 22, 0.3); color: #f97316; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 8px;">11</span> <i class="fa-solid fa-circle-check"></i>Khôi Phục Quyền Truy Cập</div>
+                        <div class="repair-desc">Khắc phục quyền truy cập</div>
+                        <span class="badge-info">Basic</span>
+                        <div class="code-block">icacls C:\ /grant administrators:F /T</div>
+                        <button class="btn-repair" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    <div class="card-glass repair-card">
+                        <div class="repair-title"><span style="background: rgba(249, 115, 22, 0.3); color: #f97316; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 8px;">12</span> <i class="fa-solid fa-circle-check"></i>Quét Lại Driver</div>
+                        <div class="repair-desc">Quét và cập nhật driver</div>
+                        <span class="badge-info">Basic</span>
+                        <div class="code-block">pnputil /scan-devices</div>
+                        <button class="btn-repair" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    <div class="card-glass repair-card">
+                        <div class="repair-title"><span style="background: rgba(249, 115, 22, 0.3); color: #f97316; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 8px;">13</span> <i class="fa-solid fa-circle-check"></i>Xóa Cache DNS</div>
+                        <div class="repair-desc">Khắc phục DNS</div>
+                        <span class="badge-info">Basic</span>
+                        <div class="code-block">ipconfig /flushdns</div>
+                        <button class="btn-repair" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    <div class="card-glass repair-card">
+                        <div class="repair-title"><span style="background: rgba(249, 115, 22, 0.3); color: #f97316; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 8px;">14</span> <i class="fa-solid fa-circle-check"></i>Reset Toàn Bộ Network</div>
+                        <div class="repair-desc">Reset toàn bộ Network Configuration (sẽ mất VPN, proxy, adapter ảo)</div>
+                        <span class="badge-danger">Advanced</span>
+                        <div class="code-block">netsh winsock reset<br>netsh int ip reset<br>ipconfig /flushdns</div>
+                        <button class="btn-repair" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                </div>
+
+                <!-- Mục 2: Kiểm Tra & Quản Lí Cơ Bản -->
+                <h2 style="font-size: 20px; font-weight: bold; color: #f1f5f9; margin-bottom: 24px; display: flex; align-items: center; gap: 12px;">
+                    <i class="fa-solid fa-user-gear" style="color: #f97316;"></i>2. Kiểm Tra & Quản Lí Cơ Bản
+                </h2>
+
+                <div class="grid-3" style="margin-bottom: 48px;">
+                    <div class="card-glass repair-card">
+                        <div class="repair-title"><span style="background: rgba(249, 115, 22, 0.3); color: #f97316; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 8px;">15</span> <i class="fa-solid fa-circle-check"></i>Liệt Kê Tất Cả User</div>
+                        <div class="repair-desc">Xem danh sách tất cả user trên máy</div>
+                        <span class="badge-info">Basic</span>
+                        <div class="code-block">net user</div>
+                        <button class="btn-repair" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    <div class="card-glass repair-card">
+                        <div class="repair-title"><span style="background: rgba(249, 115, 22, 0.3); color: #f97316; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 8px;">16</span> <i class="fa-solid fa-circle-check"></i>Xem Chi Tiết User</div>
+                        <div class="repair-desc">Xem thông tin chi tiết của một user</div>
+                        <span class="badge-info">Basic</span>
+                        <div class="code-block">net user USERNAME</div>
+                        <button class="btn-repair" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    <div class="card-glass repair-card">
+                        <div class="repair-title"><span style="background: rgba(249, 115, 22, 0.3); color: #f97316; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 8px;">17</span> <i class="fa-solid fa-circle-check"></i>Xem User Hiện Tại</div>
+                        <div class="repair-desc">Xem user đang đăng nhập hiện tại</div>
+                        <span class="badge-info">Basic</span>
+                        <div class="code-block">whoami</div>
+                        <button class="btn-repair" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    <div class="card-glass repair-card">
+                        <div class="repair-title"><span style="background: rgba(249, 115, 22, 0.3); color: #f97316; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 8px;">18</span> <i class="fa-solid fa-circle-check"></i>Xem User Đang Hoạt Động</div>
+                        <div class="repair-desc">Xem user local + remote đang hoạt động</div>
+                        <span class="badge-info">Basic</span>
+                        <div class="code-block">query user</div>
+                        <button class="btn-repair" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    <div class="card-glass repair-card">
+                        <div class="repair-title"><span style="background: rgba(249, 115, 22, 0.3); color: #f97316; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 8px;">19</span> <i class="fa-solid fa-circle-check"></i>Xem User Quyền Admin</div>
+                        <div class="repair-desc">Xem danh sách user có quyền Admin</div>
+                        <span class="badge-danger">Advanced</span>
+                        <div class="code-block">net localgroup Administrators</div>
+                        <button class="btn-repair" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    <div class="card-glass repair-card">
+                        <div class="repair-title"><span style="background: rgba(249, 115, 22, 0.3); color: #f97316; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 8px;">20</span> <i class="fa-solid fa-circle-check"></i>Kích Hoạt Administrator</div>
+                        <div class="repair-desc">Kích hoạt tài khoản Administrator ẩn</div>
+                        <span class="badge-danger">Advanced</span>
+                        <div class="code-block">net user administrator /active:yes</div>
+                        <button class="btn-repair" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    <div class="card-glass repair-card">
+                        <div class="repair-title"><span style="background: rgba(249, 115, 22, 0.3); color: #f97316; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 8px;">21</span> <i class="fa-solid fa-circle-check"></i>Vô Hiệu Hóa Administrator</div>
+                        <div class="repair-desc">Vô hiệu hóa tài khoản Administrator</div>
+                        <span class="badge-danger">Advanced</span>
+                        <div class="code-block">net user administrator /active:no</div>
+                        <button class="btn-repair" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    <div class="card-glass repair-card">
+                        <div class="repair-title"><span style="background: rgba(249, 115, 22, 0.3); color: #f97316; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 8px;">22</span> <i class="fa-solid fa-circle-check"></i>Thêm User Vào Admin</div>
+                        <div class="repair-desc">Thêm user vào nhóm Administrator</div>
+                        <span class="badge-danger">Advanced</span>
+                        <div class="code-block">net localgroup Administrators USERNAME /add</div>
+                        <button class="btn-repair" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    <div class="card-glass repair-card">
+                        <div class="repair-title"><span style="background: rgba(249, 115, 22, 0.3); color: #f97316; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 8px;">23</span> <i class="fa-solid fa-circle-check"></i>Xóa User Khỏi Admin</div>
+                        <div class="repair-desc">Xóa user khỏi nhóm Administrator</div>
+                        <span class="badge-danger">Advanced</span>
+                        <div class="code-block">net localgroup Administrators USERNAME /delete</div>
+                        <button class="btn-repair" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    <div class="card-glass repair-card">
+                        <div class="repair-title"><span style="background: rgba(249, 115, 22, 0.3); color: #f97316; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 8px;">24</span> <i class="fa-solid fa-circle-check"></i>Đổi Mật Khẩu User</div>
+                        <div class="repair-desc">Đổi mật khẩu của một user</div>
+                        <span class="badge-danger">Advanced</span>
+                        <div class="code-block">net user USERNAME NewPassword123</div>
+                        <button class="btn-repair" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    <div class="card-glass repair-card">
+                        <div class="repair-title"><span style="background: rgba(249, 115, 22, 0.3); color: #f97316; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 8px;">25</span> <i class="fa-solid fa-circle-check"></i>Đăng Xuất User</div>
+                        <div class="repair-desc">Đăng xuất user hiện tại</div>
+                        <span class="badge-info">Basic</span>
+                        <div class="code-block">shutdown /l</div>
+                        <button class="btn-repair" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    <div class="card-glass repair-card">
+                        <div class="repair-title"><span style="background: rgba(249, 115, 22, 0.3); color: #f97316; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 8px;">26</span> <i class="fa-solid fa-circle-check"></i>Khởi Động Lại Máy</div>
+                        <div class="repair-desc">Khởi động lại máy ngay lập tức</div>
+                        <span class="badge-danger">Advanced</span>
+                        <div class="code-block">shutdown /r /t 0</div>
+                        <button class="btn-repair" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    <div class="card-glass repair-card">
+                        <div class="repair-title"><span style="background: rgba(249, 115, 22, 0.3); color: #f97316; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 8px;">27</span> <i class="fa-solid fa-circle-check"></i>Tắt Máy</div>
+                        <div class="repair-desc">Tắt máy ngay lập tức</div>
+                        <span class="badge-danger">Advanced</span>
+                        <div class="code-block">shutdown /s /t 0</div>
+                        <button class="btn-repair" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                </div>
+                </div>
+            </div>
+
+            <div style="height: 60px;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Danh sách các chức năng
+        const repairs = [
+            { id: 1, name: 'Kiểm Tra Ổ Cứng' },
+            { id: 2, name: 'Sửa File Hệ Thống' },
+            { id: 3, name: 'Sửa Windows Image' },
+            { id: 4, name: 'Xóa File Tạm' },
+            { id: 5, name: 'Sửa Windows Update' },
+            { id: 6, name: 'Sửa Kết Nối Mạng' },
+            { id: 7, name: 'Sửa Microsoft Store' },
+            { id: 8, name: 'Tắt Indexing (Giảm Load Ổ)' },
+            { id: 9, name: 'Sửa Âm Thanh' },
+            { id: 10, name: 'Sửa Bluetooth' },
+            { id: 11, name: 'Khôi Phục Quyền Truy Cập' },
+            { id: 12, name: 'Quét Lại Driver' },
+            { id: 13, name: 'Xóa Cache DNS' },
+            { id: 14, name: 'Reset Toàn Bộ Network' },
+            { id: 15, name: 'Liệt Kê Tất Cả User' },
+            { id: 16, name: 'Xem Chi Tiết User' },
+            { id: 17, name: 'Xem User Hiện Tại' },
+            { id: 18, name: 'Xem User Đang Hoạt Động' },
+            { id: 19, name: 'Xem User Quyền Admin' },
+            { id: 20, name: 'Kích Hoạt Administrator' },
+            { id: 21, name: 'Vô Hiệu Hóa Administrator' },
+            { id: 22, name: 'Thêm User Vào Admin' },
+            { id: 23, name: 'Xóa User Khỏi Admin' },
+            { id: 24, name: 'Đổi Mật Khẩu User' },
+            { id: 25, name: 'Đăng Xuất User' },
+            { id: 26, name: 'Khởi Động Lại Máy' },
+            { id: 27, name: 'Tắt Máy' }
+        ];
+
+        // Khởi tạo danh sách
+        const repairList = document.getElementById('repairList');
+        repairs.forEach((repair, index) => {
+            // Thêm mục 2 trước chức năng 15
+            if (index === 14) {
+                const section = document.createElement('div');
+                section.style.fontSize = '13px';
+                section.style.fontWeight = '700';
+                section.style.color = '#f97316';
+                section.style.padding = '8px 12px';
+                section.style.background = 'rgba(249, 115, 22, 0.1)';
+                section.style.borderRadius = '6px';
+                section.style.marginBottom = '8px';
+                section.style.marginTop = '16px';
+                section.textContent = '2. Kiểm Tra & Quản Lí Cơ Bản';
+                repairList.appendChild(section);
+            }
+
+            const item = document.createElement('div');
+            item.className = 'repair-item';
+            item.innerHTML = `<i class="fa-solid fa-circle-check" style="margin-right: 6px; color: #f97316;"></i><strong>${repair.id}.</strong> ${repair.name}`;
+            item.onclick = () => scrollToCard(repair.id);
+            repairList.appendChild(item);
+        });
+
+        // Cuộn đến card tương ứng
+        function scrollToCard(id) {
+            const cards = document.querySelectorAll('.repair-card');
+            cards.forEach((card, index) => {
+                if (index + 1 === id) {
+                    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    card.style.background = 'rgba(249, 115, 22, 0.3)';
+                    setTimeout(() => {
+                        card.style.background = 'rgba(30, 41, 59, 0.5)';
+                    }, 2000);
+                }
+            });
+        }
+
+        function showTab(tabName) {
+            // Hide all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(el => el.classList.remove('active'));
+            
+            // Remove active class from all buttons
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+
+        // Enhanced copy function with better feedback
+        function copyCode(button) {
+            const codeBlock = button.previousElementSibling;
+            const text = codeBlock.textContent.trim();
+
+            // Create a temporary textarea to copy from
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            try {
+                // Try modern clipboard API first
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(() => {
+                        showCopySuccess(button);
+                    }).catch(() => {
+                        // Fallback to execCommand
+                        execCopy(textarea, button);
+                    });
+                } else {
+                    // Fallback for older browsers
+                    execCopy(textarea, button);
+                }
+            } catch (err) {
+                console.error('Copy failed:', err);
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+
+        function execCopy(textarea, button) {
+            try {
+                document.execCommand('copy');
+                showCopySuccess(button);
+            } catch (err) {
+                console.error('Fallback copy failed:', err);
+            }
+        }
+
+        function showCopySuccess(button) {
+            const originalHTML = button.innerHTML;
+            const originalBg = button.style.background;
+            
+            // Update button with success state
+            button.innerHTML = '<i class="fas fa-check"></i>Copied!';
+            button.classList.add('copied');
+            button.style.background = 'rgba(249, 115, 22, 0.4)';
+            
+            // Play subtle animation
+            button.style.transform = 'scale(1.05)';
+            setTimeout(() => {
+                button.style.transform = 'scale(1)';
+            }, 100);
+
+            // Reset after 2 seconds
+            setTimeout(() => {
+                button.innerHTML = originalHTML;
+                button.classList.remove('copied');
+                button.style.background = originalBg;
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

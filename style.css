@@ -1,0 +1,59 @@
+/* Toàn bộ trang */
+body {
+  margin: 0;
+  padding: 0;
+  height: 100vh; /* Chiều cao toàn màn hình */
+  display: flex;
+  justify-content: center; /* Căn giữa ngang */
+  align-items: center; /* Căn giữa dọc */
+  background: #f0f0f0;
+  font-family: Arial, sans-serif;
+}
+
+/* Hộp đăng nhập */
+.login-box {
+  background: white;
+  width: 320px; /* 👈 Thêm dòng này để khung đều, không co giãn lung tung */
+  padding: 30px 35px;
+  border-radius: 10px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+  text-align: center;
+}
+
+/* Ô nhập */
+.login-box input {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+  padding: 10px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  box-sizing: border-box; /* 👈 Giúp ô nhập không bị lệch kích thước */
+}
+
+/* Nút đăng nhập */
+.login-box button {
+  width: 100%;
+  padding: 10px;
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 16px;
+  margin-top: 10px;
+  transition: background 0.2s ease;
+}
+
+.login-box button:hover {
+  background: #0056b3;
+}
+
+/* Dòng thông báo (nếu có) */
+#message {
+  margin-top: 10px;
+  color: red;
+  font-size: 14px;
+}
+

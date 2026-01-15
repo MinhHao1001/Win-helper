@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Windows Activation Guide</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #f8f9fa;
+            color: #2c3e50;
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-bottom: 2px solid #e8e8e8;
+            padding: 16px 35px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 900;
+            color: #d97706;
+            text-decoration: none;
+        }
+
+        .navbar-menu {
+            display: flex;
+            gap: 30px;
+        }
+
+        .navbar-link {
+            color: #64748b;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .navbar-link:hover {
+            color: #d97706;
+        }
+
+        /* Header */
+        .header-top {
+            padding: 110px 35px 50px;
+            background: linear-gradient(135deg, #fff7ed 0%, #fef3c7 100%);
+            border-bottom: 3px solid #f59e0b;
+            text-align: center;
+        }
+
+        .header-top h1 {
+            font-size: 44px;
+            font-weight: 900;
+            color: #92400e;
+            margin-bottom: 12px;
+        }
+
+        .header-top p {
+            font-size: 16px;
+            color: #b45309;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 50px 35px 100px;
+        }
+
+        /* Section Title */
+        .section-title {
+            font-size: 30px;
+            font-weight: 800;
+            color: #92400e;
+            margin-bottom: 40px;
+            padding-bottom: 16px;
+            border-bottom: 3px solid #f59e0b;
+        }
+
+        /* Status Grid */
+        .status-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .status-card {
+            border-radius: 12px;
+            padding: 28px;
+            border: 2px solid;
+        }
+
+        .status-card.inactive {
+            background: #fee2e2;
+            border-color: #fca5a5;
+        }
+
+        .status-card.active {
+            background: #dcfce7;
+            border-color: #86efac;
+        }
+
+        .status-card h3 {
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-card.inactive h3 { color: #dc2626; }
+        .status-card.active h3 { color: #16a34a; }
+
+        .status-card img {
+            width: 100%;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            border: 2px solid;
+        }
+
+        .status-card.inactive img { border-color: #fca5a5; }
+        .status-card.active img { border-color: #86efac; }
+
+        .status-signs {
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .status-signs strong {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .status-signs li {
+            margin-bottom: 6px;
+            margin-left: 16px;
+        }
+
+        /* Methods Grid */
+        .methods-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 28px;
+            margin-bottom: 50px;
+        }
+
+        .method-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 32px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .method-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+        }
+
+        .method-card:hover {
+            border-color: #f59e0b;
+            box-shadow: 0 12px 30px rgba(245, 158, 11, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .method-icon {
+            font-size: 36px;
+            color: #d97706;
+            margin-bottom: 14px;
+        }
+
+        .method-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: #92400e;
+            margin-bottom: 8px;
+        }
+
+        .method-subtitle {
+            font-size: 13px;
+            color: #b45309;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+
+        .step-list {
+            list-style: none;
+        }
+
+        .step-list li {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: #5a4a3a;
+            line-height: 1.5;
+        }
+
+        .step-list li::before {
+            content: counter(step);
+            counter-increment: step;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 26px;
+            height: 26px;
+            background: #fcd34d;
+            color: #92400e;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .method-card { counter-reset: step; }
+
+        /* Warning Section */
+        .warning-box {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 2px solid #f59e0b;
+            border-radius: 14px;
+            padding: 28px;
+            margin-bottom: 50px;
+            display: flex;
+            gap: 20px;
+        }
+
+        .warning-icon {
+            font-size: 32px;
+            color: #d97706;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .warning-box h3 {
+            font-size: 18px;
+            font-weight: 800;
+            color: #92400e;
+            margin-bottom: 8px;
+        }
+
+        .warning-box p {
+            font-size: 14px;
+            color: #78350f;
+            line-height: 1.6;
+        }
+
+        /* Commands Grid */
+        .commands-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .command-group h4 {
+            font-size: 16px;
+            font-weight: 800;
+            color: #92400e;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .command-item {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 14px;
+            transition: all 0.3s;
+        }
+
+        .command-item:hover {
+            border-color: #f59e0b;
+            box-shadow: 0 8px 18px rgba(245, 158, 11, 0.12);
+        }
+
+        .command-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #d97706;
+            margin-bottom: 8px;
+        }
+
+        .command-code {
+            background: #f3f4f6;
+            border-left: 3px solid #f59e0b;
+            padding: 11px 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #1f2937;
+            border-radius: 5px;
+        }
+
+        /* Back Button */
+        .btn-back {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 54px;
+            height: 54px;
+            background: #f59e0b;
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 8px 22px rgba(245, 158, 11, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 500;
+            text-decoration: none;
+        }
+
+        .btn-back:hover {
+            transform: scale(1.12) rotate(8deg);
+            box-shadow: 0 12px 34px rgba(245, 158, 11, 0.5);
+        }
+
+        @media (max-width: 768px) {
+            .header-top { padding: 100px 20px 40px; }
+            .header-top h1 { font-size: 32px; }
+            .container { padding: 35px 20px 80px; }
+            .navbar { padding: 14px 20px; }
+            .navbar-menu { gap: 15px; }
+            .status-grid { grid-template-columns: 1fr; }
+            .methods-grid { grid-template-columns: 1fr; }
+            .commands-grid { grid-template-columns: 1fr; }
+            .warning-box { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a href="index.html" class="navbar-brand">
+            <i class="fas fa-lock"></i> Windows Activation
+        </a>
+        <div class="navbar-menu">
+            <a href="#status" class="navbar-link">Status</a>
+            <a href="#methods" class="navbar-link">Methods</a>
+            <a href="#commands" class="navbar-link">Commands</a>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <div class="header-top">
+        <h1>🔐 Windows 11 Activation Guide</h1>
+        <p>Hướng dẫn kích hoạt Windows 11 - Cách kiểm tra và quản lý giấy phép</p>
+    </div>
+
+    <!-- Container -->
+    <div class="container">
+        <!-- Status Section -->
+        <div class="section-title" id="status">
+            <i class="fas fa-check-circle"></i> Kiểm Tra Trạng Thái Kích Hoạt
+        </div>
+
+        <div class="status-grid">
+            <div class="status-card inactive">
+                <h3><i class="fas fa-times-circle"></i> Chưa Kích Hoạt</h3>
+                <img src="Chưa active.jpg" alt="Not Activated">
+                <div class="status-signs">
+                    <strong>🔴 Dấu hiệu nhận biết:</strong>
+                    <ul>
+                        <li>"Windows is not activated"</li>
+                        <li>"License Status: Notification Mode"</li>
+                        <li>Nút "Activate Windows" ở góc phải</li>
+                        <li>Thông báo đỏ/vàng tại Settings</li>
+                        <li>Tính năng bị giới hạn (hình nền, màu chủ đề)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="status-card active">
+                <h3><i class="fas fa-check-circle"></i> Đã Kích Hoạt</h3>
+                <img src="đã active.jpg" alt="Activated">
+                <div class="status-signs">
+                    <strong>🟢 Dấu hiệu nhận biết:</strong>
+                    <ul>
+                        <li>"Windows is activated"</li>
+                        <li>Không có cảnh báo/thông báo</li>
+                        <li>Có thể dùng tất cả tính năng</li>
+                        <li>Không hiện nút Activate Windows</li>
+                        <li>Settings hiển thị sạch sẽ</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Methods Section -->
+        <div class="section-title" id="methods">
+            <i class="fas fa-key"></i> Cách Kích Hoạt Windows 11
+        </div>
+
+        <div class="methods-grid">
+            <div class="method-card">
+                <div class="method-icon"><i class="fas fa-shield"></i></div>
+                <div class="method-title">Chính Thức Microsoft</div>
+                <div class="method-subtitle">✓ An toàn nhất | ✓ Hỗ trợ 24/7</div>
+                <ul class="step-list">
+                    <li>Truy cập hướng dẫn chính thức Microsoft</li>
+                    <li>Làm theo các bước chi tiết</li>
+                    <li>Liên hệ Microsoft Support nếu cần</li>
+                </ul>
+            </div>
+
+            <div class="method-card">
+                <div class="method-icon"><i class="fas fa-shopping-bag"></i></div>
+                <div class="method-title">Mua Key Uy Tín</div>
+                <div class="method-subtitle">✓ Giá tốt | ✓ Có bảo hành</div>
+                <ul class="step-list">
+                    <li>Chọn nhà bán lẻ uy tín</li>
+                    <li>Kiểm tra đánh giá khách hàng</li>
+                    <li>Nhập key vào Settings</li>
+                    <li>Lưu receipt bảo hành</li>
+                </ul>
+            </div>
+
+            <div class="method-card">
+                <div class="method-icon"><i class="fas fa-graduation-cap"></i></div>
+                <div class="method-title">Chương Trình Giáo Dục</div>
+                <div class="method-subtitle">✓ Miễn phí | ✓ Chính thức</div>
+                <ul class="step-list">
+                    <li>Kiểm tra là học sinh/sinh viên</li>
+                    <li>Truy cập Microsoft Education</li>
+                    <li>Xác minh email trường/tổ chức</li>
+                    <li>Tải key miễn phí</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Warning -->
+        <div class="warning-box">
+            <div class="warning-icon"><i class="fas fa-triangle-exclamation"></i></div>
+            <div>
+                <h3>⚠️ Lưu Ý Quan Trọng</h3>
+                <p>Chỉ những bản Windows 11 22H2 trở xuống, chưa update lên phiên bản mới, vì phiên bản mới sẽ bị khoá hoặc bắt active lại.</p>
+            </div>
+        </div>
+
+        <!-- Commands Section -->
+        <div class="section-title" id="commands">
+            <i class="fas fa-terminal"></i> Các Lệnh CMD Hữu Ích
+        </div>
+
+        <div class="commands-grid">
+            <div class="command-group">
+                <h4><i class="fas fa-magnifying-glass"></i> Lệnh Kiểm Tra</h4>
+                <div class="command-item">
+                    <div class="command-label">Kiểm tra ngày hết hạn:</div>
+                    <div class="command-code">slmgr /xpr</div>
+                </div>
+                <div class="command-item">
+                    <div class="command-label">Xem chi tiết giấy phép:</div>
+                    <div class="command-code">slmgr /dlv</div>
+                </div>
+                <div class="command-item">
+                    <div class="command-label">Kiểm tra trạng thái:</div>
+                    <div class="command-code">slmgr /dli</div>
+                </div>
+            </div>
+
+            <div class="command-group">
+                <h4><i class="fas fa-wrench"></i> Lệnh Quản Lý</h4>
+                <div class="command-item">
+                    <div class="command-label">Gia hạn giấy phép:</div>
+                    <div class="command-code">slmgr /rearm</div>
+                </div>
+                <div class="command-item">
+                    <div class="command-label">Xóa Product Key:</div>
+                    <div class="command-code">slmgr /cpky</div>
+                </div>
+                <div class="command-item">
+                    <div class="command-label">Kích hoạt trực tiếp:</div>
+                    <div class="command-code">slmgr /ato</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Back Button -->
+    <a href="index.html" class="btn-back">
+        <i class="fas fa-arrow-left"></i>
+    </a>
+</body>
+</html>

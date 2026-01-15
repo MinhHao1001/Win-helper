@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Windows Tricks & Shortcuts</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #0d0d0d;
+            color: #e0e0e0;
+            font-family: 'Courier New', monospace;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Grid Background */
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 200, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 200, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(15, 15, 15, 0.95);
+            border-bottom: 1px solid #00d4ff;
+            padding: 12px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 1000;
+            font-size: 12px;
+        }
+
+        .navbar-brand {
+            color: #00d4ff;
+            text-decoration: none;
+            font-weight: 700;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .navbar-brand:before { content: '> '; }
+
+        .navbar-menu {
+            display: flex;
+            gap: 20px;
+        }
+
+        .navbar-link {
+            color: #b3e5fc;
+            text-decoration: none;
+            font-size: 11px;
+            transition: all 0.2s;
+            padding-bottom: 2px;
+        }
+
+        .navbar-link:hover {
+            color: #00d4ff;
+            border-bottom: 1px solid #00d4ff;
+        }
+
+        /* Header */
+        .header-top {
+            padding: 90px 30px 30px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #00d4ff;
+        }
+
+        .header-top h1 {
+            font-size: 28px;
+            color: #00d4ff;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .header-top h1:before { content: '$ '; }
+
+        .header-top p {
+            font-size: 11px;
+            color: #888;
+            margin-left: 18px;
+        }
+
+        /* Container */
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+            padding: 0 30px 80px;
+        }
+
+        /* Filter */
+        .filter-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            border: 1px dashed #00d4ff;
+            padding: 12px;
+            border-radius: 4px;
+            background: rgba(0, 212, 255, 0.02);
+        }
+
+        .filter-btn {
+            padding: 6px 12px;
+            background: transparent;
+            border: 1px solid #444;
+            border-radius: 2px;
+            color: #b3e5fc;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+        }
+
+        .filter-btn:hover {
+            border-color: #00d4ff;
+            color: #00d4ff;
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        .filter-btn.active {
+            background: #00d4ff;
+            color: #0d0d0d;
+            border-color: #00d4ff;
+        }
+
+        /* Section Title */
+        .section-title {
+            font-size: 14px;
+            color: #00d4ff;
+            margin: 30px 0 20px 0;
+            border-left: 3px solid #00d4ff;
+            padding-left: 10px;
+            letter-spacing: 1px;
+        }
+
+        /* Accordion */
+        .accordion {
+            border: 1px solid #333;
+            border-radius: 3px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .accordion-item {
+            border-bottom: 1px solid #333;
+        }
+
+        .accordion-item:last-child {
+            border-bottom: none;
+        }
+
+        .accordion-header {
+            padding: 12px 16px;
+            background: rgba(0, 212, 255, 0.05);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+            font-size: 12px;
+            font-weight: 600;
+            color: #e0e0e0;
+        }
+
+        .accordion-header:hover {
+            background: rgba(0, 212, 255, 0.12);
+            color: #00d4ff;
+        }
+
+        .accordion-header.active {
+            background: rgba(0, 212, 255, 0.15);
+            color: #00d4ff;
+        }
+
+        .accordion-icon {
+            width: 16px;
+            text-align: center;
+            font-size: 10px;
+        }
+
+        .accordion-content {
+            display: none;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.5);
+            border-top: 1px solid #333;
+            font-size: 11px;
+        }
+
+        .accordion-content.active {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; max-height: 0; }
+            to { opacity: 1; max-height: 500px; }
+        }
+
+        .trick-description {
+            color: #b3e5fc;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .code-block {
+            background: #1a1a1a;
+            border: 1px solid #444;
+            border-radius: 3px;
+            padding: 10px;
+            font-size: 11px;
+            color: #00d4ff;
+            overflow-x: auto;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .code-block:before { content: '> '; }
+
+        .copy-btn {
+            padding: 5px 10px;
+            background: transparent;
+            border: 1px solid #00d4ff;
+            color: #00d4ff;
+            border-radius: 2px;
+            cursor: pointer;
+            font-size: 10px;
+            font-family: monospace;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: #00d4ff;
+            color: #0d0d0d;
+        }
+
+        /* Back Button */
+        .btn-back {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            width: 44px;
+            height: 44px;
+            background: transparent;
+            border: 2px solid #00d4ff;
+            border-radius: 2px;
+            color: #00d4ff;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 500;
+            text-decoration: none;
+        }
+
+        .btn-back:hover {
+            background: #00d4ff;
+            color: #0d0d0d;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        @media (max-width: 768px) {
+            .header-top { padding: 80px 20px 20px; }
+            .container { padding: 0 20px 60px; }
+            .navbar { padding: 10px 15px; font-size: 11px; }
+            .navbar-menu { gap: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a href="index.html" class="navbar-brand">
+            <i class="fas fa-terminal"></i> Windows Tricks
+        </a>
+        <div class="navbar-menu">
+            <a href="#shortcuts" class="navbar-link">shortcuts</a>
+            <a href="#commands" class="navbar-link">commands</a>
+            <a href="#registry" class="navbar-link">registry</a>
+            <a href="#advanced" class="navbar-link">advanced</a>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <div class="header-top">
+        <h1>Windows Terminal Tricks</h1>
+        <p>// Mẹo, lệnh và shortcuts hữu ích cho Windows 11</p>
+    </div>
+
+    <!-- Container -->
+    <div class="container">
+        <!-- Filter -->
+        <div class="filter-container">
+            <button class="filter-btn active" onclick="filterTab('shortcuts')">All</button>
+            <button class="filter-btn" onclick="filterTab('shortcuts')">Shortcuts</button>
+            <button class="filter-btn" onclick="filterTab('commands')">Commands</button>
+            <button class="filter-btn" onclick="filterTab('registry')">Registry</button>
+            <button class="filter-btn" onclick="filterTab('advanced')">Advanced</button>
+        </div>
+
+        <!-- Shortcuts -->
+        <div id="shortcuts" class="tab-content active">
+            <div class="section-title">$ Keyboard Shortcuts</div>
+            <div class="accordion">
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>📸 Print Screen - Toàn màn hình</span>
+                        <div class="accordion-icon">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="trick-description">Copy toàn bộ màn hình vào clipboard</div>
+                        <div class="code-block">Print Screen</div>
+                        <button class="copy-btn" onclick="copyCode('Print Screen')">Copy</button>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>✂️ Win + Shift + S - Screenshot tích hợp</span>
+                        <div class="accordion-icon">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="trick-description">Chụp ảnh một phần màn hình</div>
+                        <div class="code-block">Win + Shift + S</div>
+                        <button class="copy-btn" onclick="copyCode('Win + Shift + S')">Copy</button>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>🖥️ Win + D - Hiển thị desktop</span>
+                        <div class="accordion-icon">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="trick-description">Quay lại desktop hoặc hiển thị lại cửa sổ</div>
+                        <div class="code-block">Win + D</div>
+                        <button class="copy-btn" onclick="copyCode('Win + D')">Copy</button>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>📋 Win + V - Clipboard History</span>
+                        <div class="accordion-icon">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="trick-description">Xem lịch sử copy, dán cái nào bạn muốn</div>
+                        <div class="code-block">Win + V</div>
+                        <button class="copy-btn" onclick="copyCode('Win + V')">Copy</button>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>🔀 Win + Arrow - Split Screen</span>
+                        <div class="accordion-icon">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="trick-description">Sắp xếp 2 cửa sổ side-by-side</div>
+                        <div class="code-block">Win + Left / Win + Right</div>
+                        <button class="copy-btn" onclick="copyCode('Win + Left')">Copy</button>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>📉 Win + M - Thu gọn tất cả</span>
+                        <div class="accordion-icon">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="trick-description">Thu gọn tất cả cửa sổ, quay lại desktop</div>
+                        <div class="code-block">Win + M</div>
+                        <button class="copy-btn" onclick="copyCode('Win + M')">Copy</button>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>✖️ Alt + F4 - Đóng ứng dụng</span>
+                        <div class="accordion-icon">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="trick-description">Thoát ứng dụng hiện tại</div>
+                        <div class="code-block">Alt + F4</div>
+                        <button class="copy-btn" onclick="copyCode('Alt + F4')">Copy</button>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>🔄 Alt + Tab - Chuyển app</span>
+                        <div class="accordion-icon">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="trick-description">Chuyển đổi giữa các ứng dụng đang mở</div>
+                        <div class="code-block">Alt + Tab</div>
+                        <button class="copy-btn" onclick="copyCode('Alt + Tab')">Copy</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Commands -->
+        <div id="commands" class="tab-content">
+            <div class="section-title">$ PowerShell Commands</div>
+            <div class="accordion">
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>🌐 ipconfig - IP address</span>
+                        <div class="accordion-icon">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="trick-description">Hiển thị thông tin mạng, IP, subnet</div>
+                        <div class="code-block">ipconfig</div>
+                        <button class="copy-btn" onclick="copyCode('ipconfig')">Copy</button>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>📡 ping - Kiểm tra kết nối</span>
+                        <div class="accordion-icon">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="trick-description">Kiểm tra kết nối mạng tới server</div>
+                        <div class="code-block">ping google.com</div>
+                        <button class="copy-btn" onclick="copyCode('ping google.com')">Copy</button>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>🚀 ipconfig /flushdns - Xóa DNS cache</span>
+                        <div class="accordion-icon">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="trick-description">Xóa bộ nhớ đệm DNS</div>
+                        <div class="code-block">ipconfig /flushdns</div>
+                        <button class="copy-btn" onclick="copyCode('ipconfig /flushdns')">Copy</button>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>💾 chkdsk /f - Kiểm tra ổ cứng</span>
+                        <div class="accordion-icon">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="trick-description">Quét ổ cứng tìm lỗi logic</div>
+                        <div class="code-block">chkdsk /f</div>
+                        <button class="copy-btn" onclick="copyCode('chkdsk /f')">Copy</button>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>🔧 sfc /scannow - Quét hệ thống</span>
+                        <div class="accordion-icon">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="trick-description">Kiểm tra và sửa file hệ thống</div>
+                        <div class="code-block">sfc /scannow</div>
+                        <button class="copy-btn" onclick="copyCode('sfc /scannow')">Copy</button>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>⚙️ DISM - Sửa chữa hệ thống</span>
+                        <div class="accordion-icon">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="trick-description">Công cụ mạnh để sửa Windows</div>
+                        <div class="code-block">DISM /Online /Cleanup-Image /RestoreHealth</div>
+                        <button class="copy-btn" onclick="copyCode('DISM /Online /Cleanup-Image /RestoreHealth')">Copy</button>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>📋 tasklist - Liệt kê process</span>
+                        <div class="accordion-icon">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="trick-description">Xem tất cả process đang chạy</div>
+                        <div class="code-block">tasklist</div>
+                        <button class="copy-btn" onclick="copyCode('tasklist')">Copy</button>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>🗑️ del - Xóa vĩnh viễn</span>
+                        <div class="accordion-icon">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="trick-description">Xóa file không thể khôi phục</div>
+                        <div class="code-block">del /f /s /q filename</div>
+                        <button class="copy-btn" onclick="copyCode('del /f /s /q filename')">Copy</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Registry -->
+        <div id="registry" class="tab-content">
+            <div class="section-title">$ Registry Tips</div>
+            <div class="accordion">
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>💾 Backup Registry - Sao lưu</span>
+                        <div class="accordion-icon">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="trick-description">Luôn backup trước khi chỉnh sửa</div>
+                        <div class="code-block">regedit → File → Export</div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>🎤 Disable Cortana - Tắt trợ lý ảo</span>
+                        <div class="accordion-icon">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="trick-description">Vô hiệu hóa Cortana tiết kiệm tài nguyên</div>
+                        <div class="code-block">AllowCortana = 0</div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>👁️ Hide Recycle Bin - Ẩn thùng rác</span>
+                        <div class="accordion-icon">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="trick-description">Ẩn biểu tượng khỏi desktop</div>
+                        <div class="code-block">NonEnum value</div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>🖱️ Context Menu - Menu chuột phải</span>
+                        <div class="accordion-icon">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="trick-description">Thêm hoặc xóa tùy chọn context menu</div>
+                        <div class="code-block">Policies → Explorer</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Advanced -->
+        <div id="advanced" class="tab-content">
+            <div class="section-title">$ Advanced Tweaks</div>
+            <div class="accordion">
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>⚡ Speed Up Boot - Khởi động nhanh</span>
+                        <div class="accordion-icon">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="trick-description">• Tắt startup không cần<br>• Disable animations<br>• Enable Fast Startup</div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>❄️ Cool GPU - Hạ nhiệt GPU</span>
+                        <div class="accordion-icon">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="trick-description">• Update driver GPU<br>• Tăng cài đặt quạt<br>• Lau sạch bụi</div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>🔓 Disable UAC - Tắt User Account Control</span>
+                        <div class="accordion-icon">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="trick-description">• Gõ "uac" tìm kiếm<br>• Kéo thanh xuống<br>⚠️ Cẩn thận bảo mật</div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>🌐 Optimize Network - Tăng tốc mạng</span>
+                        <div class="accordion-icon">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="trick-description">• Đổi DNS 1.1.1.1<br>• Disable IPv6<br>• Optimize MTU</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Back Button -->
+    <a href="index.html" class="btn-back">
+        <i class="fas fa-arrow-left"></i>
+    </a>
+
+    <script>
+        function toggleAccordion(header) {
+            const content = header.nextElementSibling;
+            header.classList.toggle('active');
+            content.classList.toggle('active');
+        }
+
+        function filterTab(tab) {
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(el => el.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+            
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function copyCode(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = event.target;
+                const orig = btn.textContent;
+                btn.textContent = 'Copied!';
+                setTimeout(() => btn.textContent = orig, 1500);
+            });
+        }
+    </script>
+</body>
+</html>

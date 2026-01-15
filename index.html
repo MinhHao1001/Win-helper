@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Optimizer Ultimate</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Hình nền Cyberpunk/Tech tối */
+            background: url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=2670&auto=format&fit=crop') no-repeat center center fixed;
+            background-size: cover;
+            color: #ffffff;
+        }
+
+        .overlay {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%);
+        }
+
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn-glow:hover {
+            box-shadow: 0 0 20px currentColor;
+        }
+
+        /* Console Text Style */
+        .console-text {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Toast */
+        #toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 50;
+        }
+        .toast {
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out;
+        }
+        .toast.show {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body class="h-screen w-full flex items-center justify-center overlay p-4">
+
+    <!-- Main Container -->
+    <div class="glass-panel w-full max-w-4xl rounded-2xl p-8 flex flex-col gap-6 transform transition-all">
+        
+        <!-- 1. Header & Quick Info -->
+        <div class="flex items-center justify-between border-b border-white/10 pb-4">
+            <div class="flex items-center gap-4">
+                <div class="h-12 w-12 rounded-xl bg-gradient-to-tr from-blue-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-blue-500/20">
+                    <i class="fa-solid fa-shield-halved text-white text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-white tracking-wide">ULTIMATE TOOLKIT</h1>
+                    <div class="flex items-center gap-2 text-xs text-blue-300">
+                        <span class="px-1.5 py-0.5 rounded bg-blue-500/20 border border-blue-500/30">v3.0 Stable</span>
+                        <span>• Connected</span>
+                    </div>
+                </div>
+            </div>
+            <div class="text-right hidden sm:block">
+                <div class="text-xs text-gray-400">Current Session</div>
+                <div class="text-sm font-mono text-blue-200" id="clock">00:00:00</div>
+            </div>
+        </div>
+
+        <!-- 2. Main Actions Grid (6 cột trên desktop, 3 cột trên mobile/tablet) -->
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 py-8">
+            
+            <!-- Win ISO -->
+            <button onclick="handleAction('iso')" class="btn-glow group relative h-32 flex flex-col items-center justify-center p-4 rounded-xl bg-gradient-to-br from-blue-900/40 to-slate-900/40 border border-blue-500/20 hover:border-blue-500/60 transition-all text-blue-400 hover:text-white overflow-hidden">
+                <div class="absolute inset-0 bg-blue-600/5 group-hover:bg-blue-600/10 transition-colors"></div>
+                <i class="fa-brands fa-windows text-4xl mb-2 group-hover:scale-110 transition-transform duration-300 drop-shadow-[0_0_15px_rgba(59,130,246,0.6)]"></i>
+                <span class="text-sm font-bold tracking-wider relative z-10">WIN ISO</span>
+                <span class="text-[10px] text-blue-300/80 mt-1 relative z-10">Download ISO</span>
+            </button>
+
+            <!-- REPAIR (Fix Lỗi) -->
+            <button onclick="handleAction('fix')" class="btn-glow group relative h-32 flex flex-col items-center justify-center p-4 rounded-xl bg-gradient-to-br from-orange-900/40 to-slate-900/40 border border-orange-500/20 hover:border-orange-500/60 transition-all text-orange-400 hover:text-white overflow-hidden">
+                <div class="absolute inset-0 bg-orange-600/5 group-hover:bg-orange-600/10 transition-colors"></div>
+                <i class="fa-solid fa-wand-magic-sparkles text-4xl mb-2 group-hover:rotate-12 transition-transform duration-300 drop-shadow-[0_0_15px_rgba(249,115,22,0.6)]"></i>
+                <span class="text-sm font-bold tracking-wider relative z-10">REPAIR</span>
+                <span class="text-[10px] text-orange-300/80 mt-1 relative z-10">System Repair</span>
+            </button>
+
+            <!-- OPTIMIZE (Tối Ưu) -->
+            <button onclick="handleAction('optimize')" class="btn-glow group relative h-32 flex flex-col items-center justify-center p-4 rounded-xl bg-gradient-to-br from-emerald-900/40 to-slate-900/40 border border-emerald-500/20 hover:border-emerald-500/60 transition-all text-emerald-400 hover:text-white overflow-hidden">
+                <div class="absolute inset-0 bg-emerald-600/5 group-hover:bg-emerald-600/10 transition-colors"></div>
+                <i class="fa-solid fa-gauge-high text-4xl mb-2 group-hover:scale-110 transition-transform duration-300 drop-shadow-[0_0_15px_rgba(16,185,129,0.6)]"></i>
+                <span class="text-sm font-bold tracking-wider relative z-10">OPTIMIZE</span>
+                <span class="text-[10px] text-emerald-300/80 mt-1 relative z-10">Performance Boost</span>
+            </button>
+
+            <!-- Apps -->
+            <button onclick="handleAction('apps')" class="btn-glow group relative h-32 flex flex-col items-center justify-center p-4 rounded-xl bg-gradient-to-br from-indigo-900/40 to-slate-900/40 border border-indigo-500/20 hover:border-indigo-500/60 transition-all text-indigo-400 hover:text-white overflow-hidden">
+                <div class="absolute inset-0 bg-indigo-600/5 group-hover:bg-indigo-600/10 transition-colors"></div>
+                <i class="fa-solid fa-box-open text-4xl mb-2 group-hover:scale-110 transition-transform duration-300 drop-shadow-[0_0_15px_rgba(99,102,241,0.6)]"></i>
+                <span class="text-sm font-bold tracking-wider relative z-10">APPS</span>
+                <span class="text-[10px] text-indigo-300/80 mt-1 relative z-10">Manage Software</span>
+            </button>
+
+            <!-- Trick -->
+            <button onclick="handleAction('trick')" class="btn-glow group relative h-32 flex flex-col items-center justify-center p-4 rounded-xl bg-gradient-to-br from-yellow-900/40 to-slate-900/40 border border-yellow-500/20 hover:border-yellow-500/60 transition-all text-yellow-400 hover:text-white overflow-hidden">
+                <div class="absolute inset-0 bg-yellow-600/5 group-hover:bg-yellow-600/10 transition-colors"></div>
+                <i class="fa-solid fa-lightbulb text-4xl mb-2 group-hover:scale-110 transition-transform duration-300 drop-shadow-[0_0_15px_rgba(250,204,21,0.6)]"></i>
+                <span class="text-sm font-bold tracking-wider relative z-10">TRICK</span>
+                <span class="text-[10px] text-yellow-300/80 mt-1 relative z-10">System Tweaks</span>
+            </button>
+
+            <!-- Active -->
+            <button onclick="handleAction('active')" class="btn-glow group relative h-32 flex flex-col items-center justify-center p-4 rounded-xl bg-gradient-to-br from-pink-900/40 to-slate-900/40 border border-pink-500/20 hover:border-pink-500/60 transition-all text-pink-400 hover:text-white overflow-hidden">
+                <div class="absolute inset-0 bg-pink-600/5 group-hover:bg-pink-600/10 transition-colors"></div>
+                <i class="fa-solid fa-key text-4xl mb-2 group-hover:scale-110 transition-transform duration-300 drop-shadow-[0_0_15px_rgba(236,72,153,0.6)]"></i>
+                <span class="text-sm font-bold tracking-wider relative z-10">ACTIVE</span>
+                <span class="text-[10px] text-pink-300/80 mt-1 relative z-10">Software Activation</span>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Toast Notification Element -->
+    <div id="toast-container"></div>
+
+    <script>
+        // Hàm cập nhật đồng hồ để đảm bảo chạy từng giây
+        function updateClock() {
+            const now = new Date();
+            // Lấy giờ, phút, giây và thêm số 0 ở đầu nếu cần (ví dụ: 08 thay vì 8)
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            
+            document.getElementById('clock').innerText = `${hours}:${minutes}:${seconds}`;
+        }
+
+        // Chạy lần đầu tiên ngay lập tức để tránh hiển thị "00:00:00"
+        updateClock();
+        // Cập nhật sau mỗi 1000ms (1 giây)
+        setInterval(updateClock, 1000);
+
+        // Handle Actions
+        function handleAction(type) {
+            let message = '';
+            let processMessage = '';
+            
+            switch(type) {
+                case 'iso':
+                    processMessage = 'Đang kết nối Win Iso...';
+                    message = 'Đã tìm thấy Win Iso. Bắt đầu chuyển';
+                    showToast(processMessage, 'process');
+
+                    // --- LOGIC CHUYỂN HƯỚNG ---
+                    setTimeout(() => {
+                        window.location.href = 'windows.html'; 
+                    }, 1500);
+                    return; // Ngăn không cho chạy tiếp phần thông báo thành công chung
+
+                case 'fix':
+                    processMessage = 'Đang kết nối Repair...';
+                    message = 'Đã tìm thấy Repair. Bắt đầu chuyển';
+                    showToast(processMessage, 'process');
+                    setTimeout(() => {
+                        window.location.href = 'repair.html'; 
+                    }, 1500);
+                    return;
+                case 'optimize':
+                    processMessage = 'Đang kết nối Optimize...';
+                    message = 'Đã tìm thấy Optimize. Bắt đầu chuyển.';
+                    showToast(processMessage, 'process');
+                    setTimeout(() => {
+                        window.location.href = 'optimize.html'; 
+                    }, 1500);
+                    return;
+                case 'apps':
+                    processMessage = 'Đang tải danh sách phần mềm hữu ích...';
+                    message = 'Đã cập nhật. Bắt đầu chuyển!';
+                    showToast(processMessage, 'process');
+                    setTimeout(() => {
+                        window.location.href = 'app.html'; 
+                    }, 1500);
+                    return;
+                case 'trick':
+                    processMessage = 'Đang mở trang thủ thuật hệ thống...';
+                    message = 'Đã tìm thấy Trick. Bắt đầu chuyển!';
+                    showToast(processMessage, 'process');
+                    setTimeout(() => {
+                        window.location.href = 'trick.html'; 
+                    }, 1500);
+                    return;
+                case 'active':
+                    processMessage = 'Đang kết nối...';
+                    message = 'Kích hoạt thành công Windows/Office!';
+                    showToast(processMessage, 'process');
+                    setTimeout(() => {
+                        window.location.href = 'active.html'; 
+                    }, 1500);
+                    return;
+            }
+
+            if (processMessage) {
+                showToast(processMessage, 'process');
+            }
+            if (message) {
+                setTimeout(() => {
+                    showToast(message, 'success');
+                }, 1500); 
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let colorClass = 'border-blue-500 bg-slate-900/95';
+            let icon = '<i class="fa-solid fa-info-circle text-blue-400"></i>';
+            
+            if (type === 'success') {
+                colorClass = 'border-green-500 bg-slate-900/95';
+                icon = '<i class="fa-solid fa-check-circle text-green-400"></i>';
+            } else if (type === 'process') {
+                colorClass = 'border-yellow-500 bg-slate-900/95';
+                icon = '<i class="fa-solid fa-circle-notch fa-spin text-yellow-400"></i>';
+            }
+
+            toast.className = `toast glass-panel border-l-4 p-4 rounded-lg mb-3 flex items-center gap-3 text-sm shadow-xl min-w-[280px] ${colorClass}`;
+            toast.innerHTML = `
+                ${icon}
+                <div class="flex flex-col">
+                    <span class="text-white font-medium text-sm">${message}</span>
+                </div>
+            `;
+
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
